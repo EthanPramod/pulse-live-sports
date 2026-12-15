@@ -3,43 +3,51 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <meta name="theme-color" content="#0b0d10" />
-    <meta name="description" content="A live scoreboard and player stats dashboard for NFL and NBA games." />
-    <title>Pulse — Live Sports</title>
+    <meta name="theme-color" content="#101410" />
+    <meta name="description" content="Follow NFL and NBA games, player stats, and the props you choose to track." />
+    <title>Pulse — Your live sports desk</title>
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-    <link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=DM+Sans:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet" />
+    <link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
     <link rel="stylesheet" href="styles.css" />
   </head>
   <body>
     <div class="app-shell">
       <aside class="sidebar">
         <a class="brand" href="#" aria-label="Pulse home"><span class="brand-mark">P</span><span>PULSE<span class="brand-period">.</span></span></a>
-        <div class="side-label">SPORTS</div>
-        <nav class="sport-nav" aria-label="Sports">
-          <button class="sport-link active" data-sport="all"><span class="nav-icon">◉</span> All games <span class="nav-count" id="all-count">—</span></button>
-          <button class="sport-link" data-sport="nba"><span class="nav-icon">◉</span> NBA <span class="nav-count" id="nba-count">—</span></button>
-          <button class="sport-link" data-sport="nfl"><span class="nav-icon">◉</span> NFL <span class="nav-count" id="nfl-count">—</span></button>
+        <div class="side-label">WORKSPACE</div>
+        <nav class="sport-nav" aria-label="Main navigation">
+          <button class="sport-link active" data-view="games"><span class="nav-icon">▦</span> Scoreboard</button>
+          <button class="sport-link" data-view="watchlist"><span class="nav-icon">☆</span> My watchlist <span class="nav-count" id="watch-count">0</span></button>
         </nav>
-        <div class="sidebar-note"><span class="note-orb"></span><div><strong>Live data</strong><small>Scores refresh every 30 sec</small></div></div>
-        <div class="sidebar-footer">BUILT FOR THE MOMENT<br/><span>DATA UPDATES AUTOMATICALLY</span></div>
+        <div class="side-label league-label">LEAGUES</div>
+        <nav class="sport-nav" aria-label="Leagues">
+          <button class="sport-link league-filter active" data-sport="all"><span class="league-mark all-mark">•</span> All leagues <span class="nav-count" id="all-count">—</span></button>
+          <button class="sport-link league-filter" data-sport="nba"><span class="league-mark nba-mark">B</span> NBA <span class="nav-count" id="nba-count">—</span></button>
+          <button class="sport-link league-filter" data-sport="nfl"><span class="league-mark nfl-mark">N</span> NFL <span class="nav-count" id="nfl-count">—</span></button>
+        </nav>
+        <div class="sidebar-bottom"><div class="sidebar-note"><span class="note-orb" id="connection-orb"></span><div><strong id="connection-label">Connecting</strong><small id="connection-detail">Checking score feeds</small></div></div><div class="sidebar-footer">PULSE SPORTS DESK <span>Built for the live game</span></div></div>
       </aside>
+
       <main class="main-content">
         <header class="topbar">
           <div class="mobile-brand"><span class="brand-mark">P</span> PULSE<span class="brand-period">.</span></div>
-          <div class="date-stamp"><span class="date-dot"></span><span id="today-label">TODAY</span></div>
-          <div class="topbar-actions"><span class="updated-label">UPDATED <b id="updated-at">—</b></span><button class="icon-button" id="refresh-button" title="Refresh now" aria-label="Refresh now">↻</button></div>
+          <div class="date-control"><span class="date-dot"></span><input id="date-picker" type="date" aria-label="Choose game date" /></div>
+          <div class="topbar-actions"><span class="updated-label"><span id="feed-state" class="feed-state">Checking feeds</span><b id="updated-at">—</b></span><button class="icon-button" id="zoom-out" title="Zoom out" aria-label="Zoom out">−</button><span class="zoom-value" id="zoom-value">100%</span><button class="icon-button" id="zoom-in" title="Zoom in" aria-label="Zoom in">+</button><button class="icon-button" id="theme-toggle" title="Switch theme" aria-label="Switch theme">☼</button><button class="icon-button" id="refresh-button" title="Refresh games" aria-label="Refresh games">↻</button></div>
         </header>
+
         <section class="page-intro">
-          <div class="eyebrow">LIVE SCOREBOARD <span> / </span> <span id="intro-date">TODAY</span></div>
-          <h1>Every game.<br/><em>Every moment.</em></h1>
-          <p>Live scores and player stats from around the league.</p>
+          <div class="eyebrow">YOUR SPORTS DESK <span>/</span> <span id="intro-date">TODAY</span></div>
+          <h1>Keep your eye<br /><em>on the game.</em></h1>
+          <p>Live scores, player box scores, and the props you want to follow.</p>
         </section>
+
         <section class="live-strip" aria-label="Live game summary">
-          <div class="live-indicator"><span class="pulse-dot"></span> LIVE NOW</div>
+          <div class="live-indicator"><span class="pulse-dot"></span> <span id="live-heading">LIVE BOARD</span></div>
           <div class="strip-divider"></div><span id="live-summary">Checking the scoreboard…</span>
-          <div class="strip-right">AUTO REFRESH <span>30s</span></div>
+          <button id="refresh-link" class="refresh-link">Refresh feed <span id="refresh-countdown"></span></button>
         </section>
+
         <section class="toolbar">
           <div class="filter-tabs" role="tablist" aria-label="Filter games">
             <button class="filter-tab selected" data-filter="all">All <span id="tab-all">—</span></button>
@@ -47,15 +55,28 @@
             <button class="filter-tab" data-filter="upcoming">Upcoming</button>
             <button class="filter-tab" data-filter="final">Final</button>
           </div>
-          <div class="timezone-label">ALL TIMES <b>LOCAL</b></div>
+          <div class="timezone-label">GAME TIMES <b id="timezone-name">LOCAL</b></div>
         </section>
-        <section id="games-container" class="games-container" aria-live="polite">
-          <div class="loading-state"><span class="loading-spinner"></span><span>Loading today’s games</span></div>
+        <section class="discovery-bar">
+          <label class="team-search"><span aria-hidden="true">⌕</span><input id="team-search" type="search" placeholder="Search teams and games" autocomplete="off" /><kbd>⌘ K</kbd><div id="team-results" class="team-results" hidden></div></label>
+          <button id="favorites-filter" class="secondary-button">☆ <span>Favorites</span></button>
+          <button id="watch-add" class="secondary-button watch-add">＋ <span>Track a prop</span></button>
         </section>
-        <footer class="page-footer"><span>PLAYER STATS UPDATE WITH THE LIVE FEED</span><span>PROP ODDS &amp; PLAYER PROJECTIONS — COMING NEXT</span></footer>
+        <div id="data-notice" class="data-notice" role="status"></div>
+        <section id="favorites-container" class="favorites-container" hidden></section>
+
+        <section id="watchlist-view" class="watchlist-view" hidden>
+          <div class="section-head"><div><div class="eyebrow">PERSONAL TRACKER</div><h2>Your watchlist</h2><p>Track a line you entered and compare it with live stats.</p></div><span class="local-badge">Saved on this device</span></div>
+          <div id="props-container" class="props-grid"></div>
+        </section>
+        <section id="scoreboard-view">
+          <section id="games-container" class="games-container" aria-live="polite"><div class="loading-state"><span class="loading-spinner"></span><span>Loading the scoreboard…</span></div></section>
+        </section>
+        <footer class="page-footer"><span>LIVE SCORES &amp; BOX SCORES · FEED STATUS SHOWN PER UPDATE</span><span>BOOK ODDS ARE NOT PROVIDED · TRACK YOUR OWN LINES</span></footer>
       </main>
     </div>
+    <dialog id="game-dialog" class="game-dialog"><button class="dialog-close" id="dialog-close" aria-label="Close">×</button><div id="game-detail-content"></div></dialog>
+    <dialog id="prop-dialog" class="game-dialog prop-dialog"><button class="dialog-close" data-close-prop aria-label="Close">×</button><div id="prop-form-content"></div></dialog>
     <script src="app.js"></script>
-    <script src="features.js"></script>
   </body>
 </html>
