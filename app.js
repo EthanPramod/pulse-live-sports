@@ -44,12 +44,20 @@ function gameFromEvent(event, league) {
 }
 async function fetchLeague(league, date) {
   const yyyymmdd = date.replaceAll("-", "");
-  const url = `https://site.api.espn.com/apis/site/v2/sports/${league.path}/scoreboard?dates=${yyyymmdd}`;
-  const response = await fetch(url, { cache: "no-store", signal: AbortSignal.timeout(12_000) });
+  const route = `/api/scoreboard?league=${league.id}&date=${yyyymmdd}`;
+  const upstream = `https://site.api.espn.com/apis/site/v2/sports/${league.path}/scoreboard?dates=${yyyymmdd}`;
+  const response = await requestFeed(route, upstream);
   if (!response.ok) throw new Error(`${league.name} feed returned ${response.status}`);
   const data = await response.json();
   const events = data.events || data.leagues?.[0]?.events || [];
   return events.map((event) => gameFromEvent(event, league));
+}
+async function requestFeed(route, upstream) {
+  try {
+    const response = await fetch(route, { cache: "no-store", signal: AbortSignal.timeout(12_000) });
+    if (response.status !== 404 && response.status !== 405) return response;
+  } catch { /* A static local preview has no Vercel function routes. */ }
+  return fetch(upstream, { cache: "no-store", signal: AbortSignal.timeout(12_000) });
 }
 async function loadTeams() {
   await Promise.all(LEAGUES.map(async (league) => {
@@ -161,7 +169,9 @@ function render() {
 
 async function fetchSummary(game) {
   const league = LEAGUES.find((item) => item.id === game.league);
-  const response = await fetch(`https://site.api.espn.com/apis/site/v2/sports/${league.path}/summary?event=${encodeURIComponent(game.eventId)}`, { cache: "no-store", signal: AbortSignal.timeout(12_000) });
+  const route = `/api/game?league=${league.id}&event=${encodeURIComponent(game.eventId)}`;
+  const upstream = `https://site.api.espn.com/apis/site/v2/sports/${league.path}/summary?event=${encodeURIComponent(game.eventId)}`;
+  const response = await requestFeed(route, upstream);
   if (!response.ok) throw new Error(`Player box score returned ${response.status}`);
   return response.json();
 }
