@@ -1,0 +1,60 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="theme-color" content="#0b0d10" />
+    <meta name="description" content="A live scoreboard and player stats dashboard for NFL and NBA games." />
+    <title>Pulse — Live Sports</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=DM+Sans:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet" />
+    <link rel="stylesheet" href="styles.css" />
+  </head>
+  <body>
+    <div class="app-shell">
+      <aside class="sidebar">
+        <a class="brand" href="#" aria-label="Pulse home"><span class="brand-mark">P</span><span>PULSE<span class="brand-period">.</span></span></a>
+        <div class="side-label">SPORTS</div>
+        <nav class="sport-nav" aria-label="Sports">
+          <button class="sport-link active" data-sport="all"><span class="nav-icon">◉</span> All games <span class="nav-count" id="all-count">—</span></button>
+          <button class="sport-link" data-sport="nba"><span class="nav-icon">◉</span> NBA <span class="nav-count" id="nba-count">—</span></button>
+          <button class="sport-link" data-sport="nfl"><span class="nav-icon">◉</span> NFL <span class="nav-count" id="nfl-count">—</span></button>
+        </nav>
+        <div class="sidebar-note"><span class="note-orb"></span><div><strong>Live data</strong><small>Scores refresh every 30 sec</small></div></div>
+        <div class="sidebar-footer">BUILT FOR THE MOMENT<br/><span>DATA UPDATES AUTOMATICALLY</span></div>
+      </aside>
+      <main class="main-content">
+        <header class="topbar">
+          <div class="mobile-brand"><span class="brand-mark">P</span> PULSE<span class="brand-period">.</span></div>
+          <div class="date-stamp"><span class="date-dot"></span><span id="today-label">TODAY</span></div>
+          <div class="topbar-actions"><span class="updated-label">UPDATED <b id="updated-at">—</b></span><button class="icon-button" id="refresh-button" title="Refresh now" aria-label="Refresh now">↻</button></div>
+        </header>
+        <section class="page-intro">
+          <div class="eyebrow">LIVE SCOREBOARD <span> / </span> <span id="intro-date">TODAY</span></div>
+          <h1>Every game.<br/><em>Every moment.</em></h1>
+          <p>Live scores and player stats from around the league.</p>
+        </section>
+        <section class="live-strip" aria-label="Live game summary">
+          <div class="live-indicator"><span class="pulse-dot"></span> LIVE NOW</div>
+          <div class="strip-divider"></div><span id="live-summary">Checking the scoreboard…</span>
+          <div class="strip-right">AUTO REFRESH <span>30s</span></div>
+        </section>
+        <section class="toolbar">
+          <div class="filter-tabs" role="tablist" aria-label="Filter games">
+            <button class="filter-tab selected" data-filter="all">All <span id="tab-all">—</span></button>
+            <button class="filter-tab" data-filter="live">Live <span id="tab-live">—</span></button>
+            <button class="filter-tab" data-filter="upcoming">Upcoming</button>
+            <button class="filter-tab" data-filter="final">Final</button>
+          </div>
+          <div class="timezone-label">ALL TIMES <b>LOCAL</b></div>
+        </section>
+        <section id="games-container" class="games-container" aria-live="polite">
+          <div class="loading-state"><span class="loading-spinner"></span><span>Loading today’s games</span></div>
+        </section>
+        <footer class="page-footer"><span>PLAYER STATS UPDATE WITH THE LIVE FEED</span><span>PROP ODDS &amp; PLAYER PROJECTIONS — COMING NEXT</span></footer>
+      </main>
+    </div>
+    <script src="app.js"></script>
+  </body>
+</html>
